@@ -1054,3 +1054,37 @@ h1, h2, h3, h4, .brand-title, .nav-brand {
     .map-container-wrapper { height: 500px; padding: 12px; }
     #map { min-height: 410px; }
 }
+/* === FIX 1 Y 2: EVITAR FONDOS BLANCOS (AUTOFILL + MODALES) === */
+:root {
+    color-scheme: dark;
+}
+
+/* Evitar fondo blanco del autocompletado en login y formularios */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #1b2640 inset !important;
+    -webkit-text-fill-color: #f8fafc !important;
+    caret-color: #38bdf8;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+.input-wrapper:focus-within input:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px #16223a inset !important;
+}
+
+/* Forzar fondo oscuro en todos los campos del modal (incluyendo Ubicación en el Mapa) */
+.modal-card input,
+.modal-card input[readonly],
+.modal-card select,
+.modal-card textarea {
+    background-color: #1b2640 !important;
+    color: #f8fafc !important;
+    border: 1.5px solid rgba(148, 163, 184, 0.25) !important;
+}
+
+.modal-card input::placeholder,
+.modal-card textarea::placeholder {
+    color: #94a3b8 !important;
+}
