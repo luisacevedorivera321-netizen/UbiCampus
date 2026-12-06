@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UbiCampus - Sistema Institucional de Recuperación</title>
     <link rel="stylesheet" href="estilos.css">
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 </head>
 <body>
@@ -13,9 +13,7 @@
     <!-- OVERLAY DE CARGA -->
     <div id="loading-overlay" class="loading-overlay hidden">
         <div class="loading-card">
-            <div class="logo-pulse-container">
-                <img src="Logo.png" alt="Cargando..." class="loading-logo">
-            </div>
+            <img src="Logo.png" alt="Cargando..." class="loading-logo">
             <div class="spinner"></div>
             <p class="loading-text">Cargando UbiCampus...</p>
         </div>
@@ -23,7 +21,10 @@
 
     <!-- BANNER DE INSTRUCCIÓN -->
     <div id="map-picker-banner" class="picker-banner hidden">
-        <span>📍 <strong>Haz clic en la zona exacta del plano</strong> donde se perdió o halló el objeto.</span>
+        <span class="picker-banner-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        </span>
+        <span><strong>Haz clic en la zona exacta del plano</strong> donde se perdió o halló el objeto.</span>
         <button id="cancel-picker-btn" class="btn-cancel-picker">Cancelar</button>
     </div>
 
@@ -38,14 +39,14 @@
                         <h2 class="brand-title">UbiCampus</h2>
                     </div>
                     <h3 class="login-subtitle-main">Iniciar sesión</h3>
-                    <p class="login-subtitle-desc">Bienvenido de nuevo. Ingrese sus credenciales para continuar.</p>
+                    <p class="login-subtitle-desc">Ingresa tus datos universitarios para acceder al plano en tiempo real.</p>
                 </div>
 
                 <form id="login-form" onsubmit="return false;">
                     <div class="input-group">
                         <div class="input-wrapper">
                             <span class="field-icon">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                             </span>
                             <span class="field-divider"></span>
                             <input type="text" id="nombre" required placeholder="Nombres*" pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+" title="Ingresa solo letras y espacios">
@@ -55,7 +56,7 @@
                     <div class="input-group">
                         <div class="input-wrapper">
                             <span class="field-icon">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-3-3.87"></path><path d="M7 23v-2a4 4 0 0 1 3-3.87"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path></svg>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-3-3.87"></path><path d="M7 23v-2a4 4 0 0 1 3-3.87"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path></svg>
                             </span>
                             <span class="field-divider"></span>
                             <input type="text" id="apellidos" required placeholder="Apellidos*" pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+" title="Ingresa solo letras y espacios">
@@ -65,14 +66,17 @@
                     <div class="input-group">
                         <div class="input-wrapper">
                             <span class="field-icon">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="7" y1="8" x2="17" y2="8"></line><line x1="7" y1="12" x2="13" y2="12"></line><line x1="7" y1="16" x2="10" y2="16"></line></svg>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="7" y1="8" x2="17" y2="8"></line><line x1="7" y1="12" x2="13" y2="12"></line><line x1="7" y1="16" x2="10" y2="16"></line></svg>
                             </span>
                             <span class="field-divider"></span>
                             <input type="text" id="codigo" required placeholder="Código de Estudiante*" pattern="[0-9]+" title="Ingresa solo números">
                         </div>
                     </div>
 
-                    <button type="button" id="btn-login-submit" class="btn-primary">Ingresar al Sistema</button>
+                    <button type="button" id="btn-login-submit" class="btn-primary">
+                        Ingresar al Sistema
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </button>
                 </form>
 
                 <div class="login-footer">
@@ -88,15 +92,27 @@
             <div class="nav-brand-container">
                 <img src="Logo.png" alt="Logo" class="nav-logo">
                 <span class="nav-brand">UbiCampus</span>
-                <span class="campus-badge">📍 Campus Chimbote</span>
+                <span class="campus-badge">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    Campus Chimbote
+                </span>
             </div>
+
+            <div class="nav-search">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="search-input" placeholder="Buscar objeto, pabellón o categoría...">
+            </div>
+
             <div class="nav-profile">
                 <div class="avatar" id="profile-avatar">--</div>
                 <div class="profile-info">
                     <span id="display-name" class="name">Estudiante</span>
                     <span id="display-code" class="code">Cód: 00000000</span>
                 </div>
-                <button id="logout-btn" class="logout-btn" title="Cerrar Sesión">🚪 Salir</button>
+                <button id="logout-btn" class="logout-btn" title="Cerrar Sesión">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                    Salir
+                </button>
             </div>
         </nav>
 
@@ -109,43 +125,60 @@
 
                 <div class="stats-grid">
                     <div class="stat-card lost">
-                        <span class="stat-num" id="count-lost">0</span>
+                        <div class="stat-header">
+                            <span class="stat-num" id="count-lost">0</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                        </div>
                         <span class="stat-label">Perdidos</span>
                     </div>
                     <div class="stat-card found">
-                        <span class="stat-num" id="count-found">0</span>
+                        <div class="stat-header">
+                            <span class="stat-num" id="count-found">0</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                        </div>
                         <span class="stat-label">Encontrados</span>
                     </div>
                 </div>
 
                 <div class="action-panel">
-                    <button id="btn-open-report-found" class="btn-action report">🟢 Reportar Objeto Encontrado</button>
-                    <button id="btn-open-report-lost" class="btn-action search">🔴 Reportar Objeto Perdido</button>
+                    <button id="btn-open-report-found" class="btn-action report">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        Reportar Objeto Encontrado
+                    </button>
+                    <button id="btn-open-report-lost" class="btn-action search">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        Reportar Objeto Perdido
+                    </button>
                 </div>
 
                 <div class="filter-section">
-                    <h3>Filtrar en Mapa</h3>
+                    <h3 class="section-label">Filtrar en Mapa</h3>
                     <div class="filter-options">
                         <button class="filter-chip active" data-filter="all">Todos</button>
-                        <button class="filter-chip" data-filter="lost">🔴 Perdidos</button>
-                        <button class="filter-chip" data-filter="found">🟢 Encontrados</button>
-                        <button class="filter-chip" data-filter="verifying">🟠 En Verificación</button>
+                        <button class="filter-chip" data-filter="lost"><span class="chip-dot red"></span> Perdidos</button>
+                        <button class="filter-chip" data-filter="found"><span class="chip-dot green"></span> Encontrados</button>
+                        <button class="filter-chip" data-filter="verifying"><span class="chip-dot orange"></span> En Verificación</button>
                     </div>
                 </div>
 
                 <div class="map-legend">
-                    <h4>Leyenda de Marcadores</h4>
+                    <h4 class="section-label">Leyenda de Marcadores</h4>
                     <ul>
-                        <li><span class="dot red"></span> Objeto Buscado por Estudiante</li>
-                        <li><span class="dot green"></span> Objeto Hallado en Custodia</li>
-                        <li><span class="dot orange"></span> Proceso de Devolución Activo</li>
+                        <li><span class="dot red"></span> Objeto buscado por estudiante</li>
+                        <li><span class="dot green"></span> Objeto hallado en custodia</li>
+                        <li><span class="dot orange"></span> Proceso de devolución activo</li>
                     </ul>
                 </div>
             </aside>
 
             <main class="map-container-wrapper">
                 <div class="map-header">
-                    <h3>🗺️ Plano Digital Interactivo - UbiCampus</h3>
+                    <div class="map-title-group">
+                        <div class="map-title-icon">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+                        </div>
+                        <h3>Plano Digital Interactivo - UbiCampus</h3>
+                    </div>
                     <span class="live-indicator"><span class="blink-dot"></span> Sistema Activo</span>
                 </div>
                 <div id="map"></div>
@@ -190,15 +223,21 @@
                 </div>
 
                 <div class="security-box">
-                    <h4>🔒 Validación de Propiedad</h4>
-                    <div class="input-group">
+                    <h4>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        Validación de Propiedad
+                    </h4>
+                    <div class="input-group" style="margin-bottom: 0;">
                         <label for="item-question">Pregunta para verificar al dueño*</label>
                         <input type="text" id="item-question" required placeholder="Ej. ¿Qué foto de fondo de pantalla tiene?">
-                        <p style="font-size: 11px; color:#64748b; margin-top:4px;">Tú revisarás la respuesta del solicitante antes de entregar el objeto.</p>
+                        <p style="font-size: 11.5px; color:#64748b; margin-top:6px;">Tú revisarás la respuesta del solicitante antes de entregar el objeto.</p>
                     </div>
                 </div>
 
-                <button type="submit" class="btn-primary" style="margin-top: 15px;">Ubicar en el Plano 📍</button>
+                <button type="submit" class="btn-primary" style="margin-top: 18px;">
+                    Ubicar en el Plano
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                </button>
             </form>
         </div>
     </div>
@@ -207,7 +246,7 @@
     <div id="modal-claim" class="modal-overlay hidden">
         <div class="modal-card">
             <div class="modal-header">
-                <h3>Verificación de Propiedad 🔒</h3>
+                <h3>Verificación de Propiedad</h3>
                 <button class="close-modal" id="close-claim-modal">&times;</button>
             </div>
             <form id="form-claim-item">
@@ -215,11 +254,11 @@
                 <p id="claim-item-name" class="claim-target-name"></p>
                 
                 <div class="security-prompt-card">
-                    <span class="security-badge">Pregunta del publicador:</span>
+                    <span class="security-badge">Pregunta del publicador</span>
                     <p id="claim-question-text" class="question-display"></p>
                 </div>
 
-                <div class="input-group" style="margin-top: 15px;">
+                <div class="input-group" style="margin-top: 16px;">
                     <label for="claim-user-answer">Tu Respuesta*</label>
                     <input type="text" id="claim-user-answer" required placeholder="Describe el detalle oculto...">
                 </div>
@@ -229,17 +268,14 @@
                     <input type="text" id="claim-user-contact" required placeholder="Ej. 987654321">
                 </div>
 
-                <button type="submit" class="btn-primary">Enviar Respuesta al Publicador ✉️</button>
+                <button type="submit" class="btn-primary" style="margin-top: 8px;">Enviar Respuesta al Publicador</button>
             </form>
         </div>
     </div>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-    <!-- Librerías de Firebase en tiempo real -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-
     <script src="script.js"></script>
 </body>
 </html>
