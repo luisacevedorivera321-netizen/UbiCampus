@@ -16,6 +16,68 @@ if (!firebase.apps.length) {
 const db = firebase.database();
 const reportsRef = db.ref('reports');
 
+// Bloqueador de malas palabras, vulgaridades y temas censurados
+function contieneLenguajeInapropiado(texto) {
+    if (!texto) return false;
+
+    const limpio = texto
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[@4]/g, "a")
+        .replace(/3/g, "e")
+        .replace(/[1!|]/g, "i")
+        .replace(/0/g, "o")
+        .replace(/[$5]/g, "s")
+        .replace(/[7+]/g, "t");
+
+    const palabras = limpio.split(/[^a-zñ]+/).filter(Boolean);
+
+    const palabrasProhibidas = [
+        // Anatomía sexual y nombres vulgares
+        "pene", "penes", "vagina", "vaginas", "vulva", "clitoris",
+        "verga", "vergas", "vergazo", "pinga", "pingas", "pingon",
+        "pija", "pijas", "poronga", "polla", "pollas", "falo",
+        "testiculo", "testiculos", "escroto", "huevos", "guevos",
+        "panocha", "chocho", "chocha", "cuca", "papaya", "chucha",
+        "culo", "culos", "culon", "culona", "ano", "ojete", "orto",
+        "teta", "tetas", "teton", "tetona", "chichi", "chichis", "pezon", "pezones",
+        // Groserías, insultos y jerga ofensiva
+        "puta", "putas", "puto", "putos", "putita", "putito", "putear", "prostituta", "prostituto",
+        "mierda", "mierdas", "mierdero", "cagar", "cagada", "cagado", "cagon",
+        "carajo", "carajos", "joder", "jodido", "jodida", "coño", "cojones",
+        "conchatumadre", "conchesumadre", "conchadetumadre", "ctm", "csm",
+        "conchudo", "conchuda", "reconcha", "reconchatumadre",
+        "huevon", "huevona", "huevones", "huevada", "huevadas", "webon", "webona", "weon", "weona", "webada",
+        "pendejo", "pendeja", "pendejos", "pendejada",
+        "imbecil", "imbeciles", "idiota", "idiotas", "estupido", "estupida", "estupidos",
+        "tarado", "tarada", "retrasado", "retrasada", "mongol", "mongolo", "mongola",
+        "malparido", "malparida", "bastardo", "bastarda", "hijodeputa", "hdp", "hijoepu",
+        "zorra", "zorras", "perra", "perras", "maricon", "marica", "maricones", "cabro", "cabros", "rosca", "rosquete",
+        "mamar", "mamada", "mamadas", "chupala", "chupapija", "chupapinga", "pajero", "pajera", "paja",
+        "cachar", "kchar", "cachero", "follar", "follada", "cogiendo",
+        // Contenido explícito, violencia y sustancias
+        "porno", "pornografia", "xxx", "sexo", "sexual", "erotico", "orgasmo", "masturbar", "masturbacion",
+        "violar", "violacion", "violador", "pedofilo", "pedofilia",
+        "matar", "asesinar", "suicidio", "suicidar", "droga", "drogas", "cocaina", "marihuana", "pasta"
+    ];
+
+    for (const palabra of palabras) {
+        const sinRepeticiones = palabra.replace(/(.)\1+/g, "$1");
+        if (palabrasProhibidas.includes(palabra) || palabrasProhibidas.includes(sinRepeticiones)) {
+            return true;
+        }
+    }
+
+    const sinEspacios = limpio.replace(/[^a-zñ]/g, "").replace(/(.)\1+/g, "$1");
+    const frasesProhibidas = [
+        "conchatumadre", "conchesumadre", "hijodeputa", "hijoputa",
+        "chupapinga", "chupapija", "mamahuevo", "maguevo", "vetealamierda", "pornografia"
+    ];
+
+    return frasesProhibidas.some(frase => sinEspacios.includes(frase));
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const loginForm = document.getElementById('login-form');
     const btnLoginSubmit = document.getElementById('btn-login-submit');
@@ -100,6 +162,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!nombreVal || !apellidosVal || !codigoVal) {
             alert("Por favor, completa todos los campos del formulario.");
+            return;
+        }
+
+        if (contieneLenguajeInapropiado(nombreVal) || contieneLenguajeInapropiado(apellidosVal)) {
+            alert("Por favor, ingresa nombres y apellidos adecuados. No se permite lenguaje ofensivo.");
             return;
         }
 
@@ -252,6 +319,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (isLost) {
                 // FLUJO OBJETO PERDIDO (A = Dueño, B = Quien lo encontró)
                 if (!item.claimAnswer) {
+                    // Paso 2: B envió su pregunta y espera que A responda
                     if (isOwner) {
                         actionButtonHTML = `
                             <div class="popup-box-answer">
@@ -267,6 +335,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         actionButtonHTML = `<p style="font-size:11.5px; color: #94a3b8; font-weight:500; text-align:center;">Otro estudiante reportó haberlo encontrado.</p>`;
                     }
                 } else {
+                    // Paso 3: A respondió la pregunta y B valida la respuesta
                     if (isClaimer) {
                         actionButtonHTML = `
                             <div class="popup-box-answer">
@@ -302,22 +371,30 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
         } else if (item.status === 'approved') {
-            // Siempre finaliza el creador del reporte (isOwner) con el PIN que recibe la contraparte (isClaimer)
-            if (isOwner) {
-                const coordTxt = isLost
-                    ? `¡Validado! Contacta a quien lo encontró (${item.claimContact || ''}) y pídele su PIN al recibir tu objeto:`
-                    : `Contacta al dueño (${item.claimContact || ''}) y pídele su PIN al entregar el objeto:`;
-                actionButtonHTML = `
-                    <p style="font-size:11.5px; color: #cbd5e1; margin-bottom:8px;">${coordTxt}</p>
-                    <button onclick="confirmarEntregaPin(${item.id})" class="popup-btn warning">Finalizar (Ingresar PIN)</button>
-                `;
-            } else if (isClaimer) {
-                const pinInfoTxt = isLost
-                    ? `¡Dueño confirmado! Tu PIN es: <b>${item.pin}</b><br><span style="font-weight:400; color:#cbd5e1;">Dáselo al dueño (${item.ownerContact || ''}) al entregar el objeto.</span>`
-                    : `¡Reclamo aprobado! Tu PIN es: <b>${item.pin}</b><br><span style="font-weight:400; color:#cbd5e1;">Dáselo al publicador solo al recibir tu objeto.</span>`;
-                actionButtonHTML = `<p style="font-size:11.5px; color: #34d399; font-weight:600; text-align:center;">${pinInfoTxt}</p>`;
+            if (isLost) {
+                // Paso 4 en Objeto Perdido: B tiene el objeto y pide el PIN a A al entregarlo
+                if (isClaimer) {
+                    actionButtonHTML = `
+                        <p style="font-size:11.5px; color: #cbd5e1; margin-bottom:8px;">Contacta al dueño (${item.ownerContact || ''}) y pídele su PIN al entregarlo:</p>
+                        <button onclick="confirmarEntregaPin(${item.id})" class="popup-btn warning">Finalizar (Ingresar PIN)</button>
+                    `;
+                } else if (isOwner) {
+                    actionButtonHTML = `<p style="font-size:11.5px; color: #34d399; font-weight:600; text-align:center;">¡Validado! Tu PIN de entrega es: <b>${item.pin}</b><br><span style="font-weight:400; color:#cbd5e1;">Entrégalo solo al recibir tu objeto.</span></p>`;
+                } else {
+                    actionButtonHTML = `<p style="font-size:11.5px; color: #94a3b8; font-weight:500; text-align:center;">Este objeto ya está en proceso de entrega.</p>`;
+                }
             } else {
-                actionButtonHTML = `<p style="font-size:11.5px; color: #94a3b8; font-weight:500; text-align:center;">Este objeto ya está en proceso de entrega.</p>`;
+                // Paso final en Objeto Encontrado
+                if (isOwner) {
+                    actionButtonHTML = `
+                        <p style="font-size:11.5px; color: #cbd5e1; margin-bottom:8px;">Contacta al dueño (${item.claimContact}) y dale su PIN: <b>${item.pin}</b></p>
+                        <button onclick="confirmarEntregaPin(${item.id})" class="popup-btn warning">Finalizar (Ingresar PIN)</button>
+                    `;
+                } else if (isClaimer) {
+                    actionButtonHTML = `<p style="font-size:11.5px; color: #34d399; font-weight:600; text-align:center;">¡Reclamo Aprobado! El publicador te contactará pronto.</p>`;
+                } else {
+                    actionButtonHTML = `<p style="font-size:11.5px; color: #94a3b8; font-weight:500; text-align:center;">Este objeto ya tiene un reclamo aprobado.</p>`;
+                }
             }
         } else {
             if (!isOwner) {
@@ -417,8 +494,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const answerVal = inputClaimAnswer.value.trim();
             const contactVal = inputClaimContact.value.trim();
 
-            if (!answerVal || !contactVal) {
-                alert("Por favor, completa los campos obligatorios sin dejarlos en blanco.");
+            if (contieneLenguajeInapropiado(answerVal) || contieneLenguajeInapropiado(contactVal)) {
+                alert("El texto ingresado contiene palabras no permitidas. Por favor, usa lenguaje adecuado.");
                 return;
             }
 
@@ -462,9 +539,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         if (item && item.type === 'lost') {
-            alert(`¡Dueño Confirmado!\n\nTu PIN de entrega es: [ ${pinGenerado} ]\n\nContacta al dueño al WhatsApp ${item.ownerContact || ''} para devolver el objeto y entrégale este PIN para que pueda finalizar su reporte.`);
+            alert(`¡Dueño Confirmado!\n\nContacta al WhatsApp ${item.claimContact || item.ownerContact || ''} para devolver el objeto.\n\nEl dueño ya recibió su PIN de seguridad en la app; pídeselo al momento de la entrega para finalizar el reporte.`);
         } else {
-            alert(`Reclamo Aprobado.\n\nEl sistema ha generado el PIN: [ ${pinGenerado} ]\n\nContacta al dueño al WhatsApp ${item?.claimContact || ''} para coordinar la entrega. Él ya tiene este PIN en su mapa; pídeselo al entregarle el objeto para finalizar el reporte.`);
+            alert(`Reclamo Aprobado.\n\nEl sistema ha generado el PIN: [ ${pinGenerado} ]\n\nContacta al número ${item?.claimContact || ''} indicándole que aprobaste su respuesta y entrégale este PIN para solicitarlo al momento del encuentro físico.`);
         }
     };
 
@@ -488,16 +565,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const item = reports.find(r => r.id === id);
         if (!item) return;
 
-        if (!currentUser || currentUser.codigo !== item.userCode) {
-            alert("Solo el estudiante que creó el reporte puede finalizarlo.");
-            return;
-        }
-
-        const msgPrompt = item.type === 'lost'
-            ? `Ingresa el PIN de 4 dígitos proporcionado por quien encontró tu objeto:`
-            : `Ingresa el PIN de 4 dígitos proporcionado por el dueño al momento de la entrega:`;
-
-        const pinIngresado = prompt(msgPrompt);
+        const pinIngresado = prompt(`Ingresa el PIN de 4 dígitos proporcionado por el dueño al momento de la entrega:`);
         if (pinIngresado === null) return;
 
         if (pinIngresado.trim() === item.pin) {
@@ -563,10 +631,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const tipo = itemTypeVal.value;
             const titleVal = document.getElementById('item-title').value.trim();
             const locationVal = inputItemLocation.value.trim();
+            const descVal = inputItemDesc.value.trim();
             const securityVal = inputItemSecurity.value.trim();
 
-            if (!titleVal || !locationVal || !securityVal) {
-                alert("Por favor, completa los campos obligatorios sin dejarlos en blanco.");
+            if (
+                contieneLenguajeInapropiado(titleVal) ||
+                contieneLenguajeInapropiado(locationVal) ||
+                contieneLenguajeInapropiado(descVal) ||
+                contieneLenguajeInapropiado(securityVal)
+            ) {
+                alert("Tu reporte contiene palabras no permitidas. Por favor, redáctalo con lenguaje adecuado.");
                 return;
             }
 
@@ -574,7 +648,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 title: titleVal,
                 category: document.getElementById('item-category').value,
                 location: locationVal,
-                desc: inputItemDesc.value.trim(),
+                desc: descVal,
                 question: tipo === 'found' ? securityVal : null,
                 ownerContact: tipo === 'lost' ? securityVal : null,
                 type: tipo
