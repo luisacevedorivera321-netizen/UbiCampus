@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const logoutBtn = document.getElementById('logout-btn');
     const searchInput = document.getElementById('search-input');
 
+    // Elementos del Modal de Reporte
     const modalReport = document.getElementById('modal-report');
     const modalReportTitle = document.getElementById('modal-report-title');
     const btnOpenReportFound = document.getElementById('btn-open-report-found');
@@ -32,15 +33,30 @@ document.addEventListener('DOMContentLoaded', () => {
     const closeReportModal = document.getElementById('close-report-modal');
     const formReportItem = document.getElementById('form-report-item');
     const itemTypeVal = document.getElementById('item-type-val');
+    const labelItemLocation = document.getElementById('label-item-location');
+    const inputItemLocation = document.getElementById('item-location');
+    const labelItemDesc = document.getElementById('label-item-desc');
+    const inputItemDesc = document.getElementById('item-desc');
+    const securityBoxTitleText = document.getElementById('security-box-title-text');
+    const labelItemSecurity = document.getElementById('label-item-security');
+    const inputItemSecurity = document.getElementById('item-security-input');
+    const securityBoxHelp = document.getElementById('security-box-help');
+
     const mapPickerBanner = document.getElementById('map-picker-banner');
     const cancelPickerBtn = document.getElementById('cancel-picker-btn');
 
+    // Elementos del Modal de Reclamo / Hallazgo
     const modalClaim = document.getElementById('modal-claim');
+    const modalClaimTitle = document.getElementById('modal-claim-title');
     const closeClaimModal = document.getElementById('close-claim-modal');
     const formClaimItem = document.getElementById('form-claim-item');
     const claimReportId = document.getElementById('claim-report-id');
     const claimItemName = document.getElementById('claim-item-name');
+    const claimBadgeText = document.getElementById('claim-badge-text');
     const claimQuestionText = document.getElementById('claim-question-text');
+    const labelClaimAnswer = document.getElementById('label-claim-answer');
+    const inputClaimAnswer = document.getElementById('claim-user-answer');
+    const btnClaimSubmit = document.getElementById('btn-claim-submit');
 
     const filterChips = document.querySelectorAll('.filter-chip');
     let map = null;
@@ -207,12 +223,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function addMarkerToMap(item) {
-        let iconColor = item.type === 'lost' ? '#ef4444' : '#10b981';
-        let statusBadge = item.type === 'lost' ? 'BUSCADO' : 'HALLADO';
+        const isLost = item.type === 'lost';
+        let iconColor = isLost ? '#ef4444' : '#10b981';
+        let statusBadge = isLost ? 'BUSCADO' : 'HALLADO';
 
         if (item.status === 'verifying' || item.status === 'approved') {
             iconColor = '#f59e0b';
-            statusBadge = item.status === 'approved' ? 'RECLAMO APROBADO' : 'EN VERIFICACIÓN';
+            statusBadge = item.status === 'approved' ? 'EN DEVOLUCIÓN' : 'EN VERIFICACIÓN';
         }
 
         const marker = L.marker([item.lat, item.lng], {
@@ -230,45 +247,69 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (item.status === 'verifying') {
             if (isOwner) {
+                const headerTxt = isLost ? 'Aviso recibido:' : 'Respuesta recibida:';
+                const approveTxt = isLost ? 'Confirmar y Generar PIN' : 'Aprobar y Generar PIN';
                 actionButtonHTML = `
                     <div class="popup-box-answer">
-                        <p style="font-size: 11px; font-weight: 700; color: #b45309; margin-bottom:2px;">Respuesta recibida:</p>
-                        <p style="font-size: 13px; color: #0f172a; font-style: italic; margin-bottom:4px;">"${item.claimAnswer}"</p>
-                        <p style="font-size: 11px; color: #64748b;">WhatsApp: ${item.claimContact}</p>
+                        <p style="font-size: 11px; font-weight: 700; color: #fbbf24; margin-bottom:2px;">${headerTxt}</p>
+                        <p style="font-size: 13px; color: #f8fafc; font-style: italic; margin-bottom:4px;">"${item.claimAnswer}"</p>
+                        <p style="font-size: 11px; color: #cbd5e1;">WhatsApp: ${item.claimContact}</p>
                     </div>
-                    <button onclick="aprobarReclamo(${item.id})" class="popup-btn success">Aprobar y Generar PIN</button>
+                    <button onclick="aprobarReclamo(${item.id})" class="popup-btn success">${approveTxt}</button>
                     <button onclick="rechazarReclamo(${item.id})" class="popup-btn danger">Rechazar</button>
                 `;
             } else if (isClaimer) {
-                actionButtonHTML = `<p style="font-size:11.5px; color: #d97706; font-weight:600; text-align:center;">Enviaste tu respuesta. Esperando aprobación...</p>`;
+                const waitTxt = isLost
+                    ? 'Avisaste al dueño. Esperando confirmación...'
+                    : 'Enviaste tu respuesta. Esperando aprobación...';
+                actionButtonHTML = `<p style="font-size:11.5px; color: #fbbf24; font-weight:600; text-align:center;">${waitTxt}</p>`;
             } else {
-                actionButtonHTML = `<p style="font-size:11.5px; color: #64748b; font-weight:500; text-align:center;">Otro estudiante está reclamando este objeto.</p>`;
+                const busyTxt = isLost
+                    ? 'Otro estudiante ya avisó que lo encontró.'
+                    : 'Otro estudiante está reclamando este objeto.';
+                actionButtonHTML = `<p style="font-size:11.5px; color: #94a3b8; font-weight:500; text-align:center;">${busyTxt}</p>`;
             }
         } else if (item.status === 'approved') {
             if (isOwner) {
+                const coordTxt = isLost
+                    ? `Coordina la entrega (${item.claimContact}). Tu PIN: <b>${item.pin}</b>`
+                    : `Contacta al dueño (${item.claimContact}) y dale su PIN: <b>${item.pin}</b>`;
                 actionButtonHTML = `
-                    <p style="font-size:11.5px; color: #475569; margin-bottom:8px;">Contacta al dueño (${item.claimContact}) y dale su PIN: <b>${item.pin}</b></p>
+                    <p style="font-size:11.5px; color: #cbd5e1; margin-bottom:8px;">${coordTxt}</p>
                     <button onclick="confirmarEntregaPin(${item.id})" class="popup-btn warning">Finalizar (Ingresar PIN)</button>
                 `;
             } else if (isClaimer) {
-                actionButtonHTML = `<p style="font-size:11.5px; color: #059669; font-weight:600; text-align:center;">¡Reclamo Aprobado! El publicador te contactará pronto.</p>`;
+                const approvedTxt = isLost
+                    ? '¡Aviso confirmado! El dueño te contactará pronto.'
+                    : '¡Reclamo Aprobado! El publicador te contactará pronto.';
+                actionButtonHTML = `<p style="font-size:11.5px; color: #34d399; font-weight:600; text-align:center;">${approvedTxt}</p>`;
             } else {
-                actionButtonHTML = `<p style="font-size:11.5px; color: #64748b; font-weight:500; text-align:center;">Este objeto ya tiene un reclamo aprobado.</p>`;
+                actionButtonHTML = `<p style="font-size:11.5px; color: #94a3b8; font-weight:500; text-align:center;">Este objeto ya está en proceso de entrega.</p>`;
             }
         } else {
             if (!isOwner) {
-                actionButtonHTML = `
-                    <button onclick="solicitarReclamo(${item.id})" class="popup-btn primary">Solicitar Reclamo</button>`;
+                if (isLost) {
+                    actionButtonHTML = `
+                        <button onclick="solicitarReclamo(${item.id})" class="popup-btn success" style="margin-bottom:0;">¡Lo encontré! Avisar al dueño</button>`;
+                } else {
+                    actionButtonHTML = `
+                        <button onclick="solicitarReclamo(${item.id})" class="popup-btn primary">Solicitar Reclamo</button>`;
+                }
             } else {
                 actionButtonHTML = `<p style="font-size:11px; color: #94a3b8; text-align:center; font-style:italic;">Tú publicaste este reporte.</p>`;
             }
         }
+
+        const descHTML = item.desc
+            ? `<p style="font-size: 11.5px; color: #94a3b8; margin: 4px 0 6px 0;">${item.desc}</p>`
+            : '';
 
         marker.bindPopup(`
             <div class="popup-card">
                 <span class="popup-badge" style="background-color: ${iconColor};">${statusBadge}</span>
                 <h4 class="popup-title">${item.title}</h4>
                 <p class="popup-loc">${item.location}</p>
+                ${descHTML}
                 <p class="popup-author">Por: ${item.userName}</p>
                 ${actionButtonHTML}
             </div>
@@ -280,8 +321,27 @@ document.addEventListener('DOMContentLoaded', () => {
         const item = reports.find(r => r.id === id);
         if (!item) return;
         claimReportId.value = item.id;
-        claimItemName.textContent = `Objeto: ${item.title}`;
-        claimQuestionText.textContent = item.question;
+
+        if (item.type === 'lost') {
+            modalClaimTitle.textContent = 'Avisar Hallazgo al Dueño';
+            claimItemName.textContent = `Objeto buscado: ${item.title}`;
+            claimBadgeText.textContent = 'Contacto del propietario';
+            claimQuestionText.textContent = item.ownerContact
+                ? `WhatsApp: ${item.ownerContact}`
+                : 'Envía los datos de ubicación para coordinar la entrega';
+            labelClaimAnswer.textContent = '¿Dónde lo encontraste o dejaste?*';
+            inputClaimAnswer.placeholder = 'Ej. Lo tengo conmigo en cafetería / Lo dejé en vigilancia';
+            btnClaimSubmit.textContent = 'Enviar Aviso al Dueño';
+        } else {
+            modalClaimTitle.textContent = 'Verificación de Propiedad';
+            claimItemName.textContent = `Objeto: ${item.title}`;
+            claimBadgeText.textContent = 'Pregunta del publicador';
+            claimQuestionText.textContent = item.question;
+            labelClaimAnswer.textContent = 'Tu Respuesta*';
+            inputClaimAnswer.placeholder = 'Describe el detalle oculto...';
+            btnClaimSubmit.textContent = 'Enviar Respuesta al Publicador';
+        }
+
         modalClaim.classList.remove('hidden');
     };
 
@@ -291,6 +351,7 @@ document.addEventListener('DOMContentLoaded', () => {
         formClaimItem.addEventListener('submit', (e) => {
             e.preventDefault();
             const reportId = parseInt(claimReportId.value);
+            const item = reports.find(r => r.id === reportId);
             const answerVal = document.getElementById('claim-user-answer').value.trim();
             const contactVal = document.getElementById('claim-user-contact').value.trim();
 
@@ -303,7 +364,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
             modalClaim.classList.add('hidden');
             formClaimItem.reset();
-            alert("Tu respuesta ha sido enviada.\nEl estudiante que encontró el objeto la revisará y te contactará por WhatsApp si es correcta.");
+
+            if (item && item.type === 'lost') {
+                alert("¡Aviso enviado al dueño!\nEl propietario revisará dónde está su objeto y te contactará por WhatsApp.");
+            } else {
+                alert("Tu respuesta ha sido enviada.\nEl estudiante que encontró el objeto la revisará y te contactará por WhatsApp si es correcta.");
+            }
         });
     }
 
@@ -316,7 +382,11 @@ document.addEventListener('DOMContentLoaded', () => {
             pin: pinGenerado
         });
 
-        alert(`Reclamo Aprobado.\n\nEl sistema ha generado el PIN: [ ${pinGenerado} ]\n\nContacta al número ${item?.claimContact || ''} indicándole que aprobaste su respuesta y entrégale este PIN para solicitarlo al momento del encuentro físico.`);
+        if (item && item.type === 'lost') {
+            alert(`Aviso Confirmado.\n\nEl sistema ha generado el PIN: [ ${pinGenerado} ]\n\nContacta al número ${item.claimContact || ''} para recoger tu objeto y confirma la entrega con este PIN.`);
+        } else {
+            alert(`Reclamo Aprobado.\n\nEl sistema ha generado el PIN: [ ${pinGenerado} ]\n\nContacta al número ${item?.claimContact || ''} indicándole que aprobaste su respuesta y entrégale este PIN para solicitarlo al momento del encuentro físico.`);
+        }
     };
 
     window.rechazarReclamo = function(id) {
@@ -327,14 +397,18 @@ document.addEventListener('DOMContentLoaded', () => {
             claimUserCode: null
         });
 
-        alert("Reclamo rechazado. El objeto vuelve a estar activo en el plano.");
+        alert("Solicitud rechazada. El reporte vuelve a estar activo en el plano.");
     };
 
     window.confirmarEntregaPin = function(id) {
         const item = reports.find(r => r.id === id);
         if (!item) return;
 
-        const pinIngresado = prompt(`Ingresa el PIN de 4 dígitos proporcionado por el dueño al momento de la entrega:`);
+        const msgPrompt = item.type === 'lost'
+            ? `Ingresa el PIN de 4 dígitos para confirmar que ya recibiste tu objeto:`
+            : `Ingresa el PIN de 4 dígitos proporcionado por el dueño al momento de la entrega:`;
+
+        const pinIngresado = prompt(msgPrompt);
         if (pinIngresado === null) return;
 
         if (pinIngresado.trim() === item.pin) {
@@ -349,7 +423,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function abrirModalFormulario(tipo) {
         itemTypeVal.value = tipo;
-        modalReportTitle.textContent = tipo === 'found' ? 'Reportar Objeto Encontrado' : 'Reportar Objeto Perdido';
+
+        if (tipo === 'lost') {
+            modalReportTitle.textContent = 'Reportar Objeto Perdido';
+            labelItemLocation.textContent = 'Última zona donde se vio*';
+            inputItemLocation.placeholder = 'Ej. Pabellón B - Piso 2';
+            labelItemDesc.textContent = 'Características y Señas Particulares';
+            inputItemDesc.placeholder = 'Marca, color, stickers o detalles para reconocerlo...';
+            securityBoxTitleText.textContent = 'Contacto del Propietario';
+            labelItemSecurity.textContent = 'Teléfono / WhatsApp de contacto*';
+            inputItemSecurity.placeholder = 'Ej. 987654321';
+            securityBoxHelp.textContent = 'Quien encuentre tu objeto podrá enviarte un aviso para devolvértelo.';
+        } else {
+            modalReportTitle.textContent = 'Reportar Objeto Encontrado';
+            labelItemLocation.textContent = 'Referencia de Ubicación*';
+            inputItemLocation.placeholder = 'Ej. Pabellón B - Piso 2';
+            labelItemDesc.textContent = 'Detalles Generales (Públicos)';
+            inputItemDesc.placeholder = 'Marca, color exterior...';
+            securityBoxTitleText.textContent = 'Validación de Propiedad';
+            labelItemSecurity.textContent = 'Pregunta para verificar al dueño*';
+            inputItemSecurity.placeholder = 'Ej. ¿Qué foto de fondo de pantalla tiene?';
+            securityBoxHelp.textContent = 'Tú revisarás la respuesta del solicitante antes de entregar el objeto.';
+        }
+
         modalReport.classList.remove('hidden');
     }
 
@@ -360,13 +456,17 @@ document.addEventListener('DOMContentLoaded', () => {
     if (formReportItem) {
         formReportItem.addEventListener('submit', (e) => {
             e.preventDefault();
+            const tipo = itemTypeVal.value;
+            const securityVal = inputItemSecurity.value.trim();
+
             pendingReportData = {
                 title: document.getElementById('item-title').value.trim(),
                 category: document.getElementById('item-category').value,
-                location: document.getElementById('item-location').value.trim(),
-                desc: document.getElementById('item-desc').value.trim(),
-                question: document.getElementById('item-question').value.trim(),
-                type: itemTypeVal.value
+                location: inputItemLocation.value.trim(),
+                desc: inputItemDesc.value.trim(),
+                question: tipo === 'found' ? securityVal : null,
+                ownerContact: tipo === 'lost' ? securityVal : null,
+                type: tipo
             };
             modalReport.classList.add('hidden');
             formReportItem.reset();
