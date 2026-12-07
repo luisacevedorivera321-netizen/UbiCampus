@@ -186,7 +186,7 @@
         </div>
     </div>
 
-    <!-- MODAL DE REGISTRO DE OBJETO -->
+    <!-- MODAL DE REGISTRO DE OBJETO (SIMÉTRICO PARA ENCONTRADO Y PERDIDO) -->
     <div id="modal-report" class="modal-overlay hidden">
         <div class="modal-card">
             <div class="modal-header">
@@ -213,24 +213,24 @@
                 </div>
                 
                 <div class="input-group">
-                    <label for="item-location">Referencia de Ubicación*</label>
+                    <label id="label-item-location" for="item-location">Referencia de Ubicación*</label>
                     <input type="text" id="item-location" required placeholder="Ej. Pabellón B - Piso 2">
                 </div>
                 
                 <div class="input-group">
-                    <label for="item-desc">Detalles Generales (Públicos)</label>
+                    <label id="label-item-desc" for="item-desc">Detalles Generales (Públicos)</label>
                     <textarea id="item-desc" rows="2" placeholder="Marca, color exterior..."></textarea>
                 </div>
 
                 <div class="security-box">
                     <h4>
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                        Validación de Propiedad
+                        <span id="security-box-title-text">Validación de Propiedad</span>
                     </h4>
                     <div class="input-group" style="margin-bottom: 0;">
-                        <label for="item-question">Pregunta para verificar al dueño*</label>
-                        <input type="text" id="item-question" required placeholder="Ej. ¿Qué foto de fondo de pantalla tiene?">
-                        <p style="font-size: 11.5px; color:#64748b; margin-top:6px;">Tú revisarás la respuesta del solicitante antes de entregar el objeto.</p>
+                        <label id="label-item-security" for="item-security-input">Pregunta para verificar al dueño*</label>
+                        <input type="text" id="item-security-input" required placeholder="Ej. ¿Qué foto de fondo de pantalla tiene?">
+                        <p id="security-box-help" style="font-size: 11.5px; color:#94a3b8; margin-top:6px;">Tú revisarás la respuesta del solicitante antes de entregar el objeto.</p>
                     </div>
                 </div>
 
@@ -242,11 +242,11 @@
         </div>
     </div>
 
-    <!-- MODAL DE RECLAMO -->
+    <!-- MODAL DE RECLAMO / AVISO DE HALLAZGO -->
     <div id="modal-claim" class="modal-overlay hidden">
         <div class="modal-card">
             <div class="modal-header">
-                <h3>Verificación de Propiedad</h3>
+                <h3 id="modal-claim-title">Verificación de Propiedad</h3>
                 <button class="close-modal" id="close-claim-modal">&times;</button>
             </div>
             <form id="form-claim-item">
@@ -254,21 +254,21 @@
                 <p id="claim-item-name" class="claim-target-name"></p>
                 
                 <div class="security-prompt-card">
-                    <span class="security-badge">Pregunta del publicador</span>
+                    <span id="claim-badge-text" class="security-badge">Pregunta del publicador</span>
                     <p id="claim-question-text" class="question-display"></p>
                 </div>
 
                 <div class="input-group" style="margin-top: 16px;">
-                    <label for="claim-user-answer">Tu Respuesta*</label>
+                    <label id="label-claim-answer" for="claim-user-answer">Tu Respuesta*</label>
                     <input type="text" id="claim-user-answer" required placeholder="Describe el detalle oculto...">
                 </div>
 
                 <div class="input-group">
-                    <label for="claim-user-contact">Teléfono / WhatsApp*</label>
+                    <label id="label-claim-contact" for="claim-user-contact">Teléfono / WhatsApp*</label>
                     <input type="text" id="claim-user-contact" required placeholder="Ej. 987654321">
                 </div>
 
-                <button type="submit" class="btn-primary" style="margin-top: 8px;">Enviar Respuesta al Publicador</button>
+                <button type="submit" id="btn-claim-submit" class="btn-primary" style="margin-top: 8px;">Enviar Respuesta al Publicador</button>
             </form>
         </div>
     </div>
