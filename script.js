@@ -252,7 +252,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (isLost) {
                 // FLUJO OBJETO PERDIDO (A = Dueño, B = Quien lo encontró)
                 if (!item.claimAnswer) {
-                    // Paso 2: B envió su pregunta y espera que A responda
                     if (isOwner) {
                         actionButtonHTML = `
                             <div class="popup-box-answer">
@@ -268,7 +267,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         actionButtonHTML = `<p style="font-size:11.5px; color: #94a3b8; font-weight:500; text-align:center;">Otro estudiante reportó haberlo encontrado.</p>`;
                     }
                 } else {
-                    // Paso 3: A respondió la pregunta y B valida la respuesta
                     if (isClaimer) {
                         actionButtonHTML = `
                             <div class="popup-box-answer">
@@ -304,30 +302,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
         } else if (item.status === 'approved') {
-            if (isLost) {
-                // Paso 4 en Objeto Perdido: B tiene el objeto y pide el PIN a A al entregarlo
-                if (isClaimer) {
-                    actionButtonHTML = `
-                        <p style="font-size:11.5px; color: #cbd5e1; margin-bottom:8px;">Contacta al dueño (${item.ownerContact || ''}) y pídele su PIN al entregarlo:</p>
-                        <button onclick="confirmarEntregaPin(${item.id})" class="popup-btn warning">Finalizar (Ingresar PIN)</button>
-                    `;
-                } else if (isOwner) {
-                    actionButtonHTML = `<p style="font-size:11.5px; color: #34d399; font-weight:600; text-align:center;">¡Validado! Tu PIN de entrega es: <b>${item.pin}</b><br><span style="font-weight:400; color:#cbd5e1;">Entrégalo solo al recibir tu objeto.</span></p>`;
-                } else {
-                    actionButtonHTML = `<p style="font-size:11.5px; color: #94a3b8; font-weight:500; text-align:center;">Este objeto ya está en proceso de entrega.</p>`;
-                }
+            // Siempre finaliza el creador del reporte (isOwner) con el PIN que recibe la contraparte (isClaimer)
+            if (isOwner) {
+                const coordTxt = isLost
+                    ? `¡Validado! Contacta a quien lo encontró (${item.claimContact || ''}) y pídele su PIN al recibir tu objeto:`
+                    : `Contacta al dueño (${item.claimContact || ''}) y pídele su PIN al entregar el objeto:`;
+                actionButtonHTML = `
+                    <p style="font-size:11.5px; color: #cbd5e1; margin-bottom:8px;">${coordTxt}</p>
+                    <button onclick="confirmarEntregaPin(${item.id})" class="popup-btn warning">Finalizar (Ingresar PIN)</button>
+                `;
+            } else if (isClaimer) {
+                const pinInfoTxt = isLost
+                    ? `¡Dueño confirmado! Tu PIN es: <b>${item.pin}</b><br><span style="font-weight:400; color:#cbd5e1;">Dáselo al dueño (${item.ownerContact || ''}) al entregar el objeto.</span>`
+                    : `¡Reclamo aprobado! Tu PIN es: <b>${item.pin}</b><br><span style="font-weight:400; color:#cbd5e1;">Dáselo al publicador solo al recibir tu objeto.</span>`;
+                actionButtonHTML = `<p style="font-size:11.5px; color: #34d399; font-weight:600; text-align:center;">${pinInfoTxt}</p>`;
             } else {
-                // Paso final en Objeto Encontrado
-                if (isOwner) {
-                    actionButtonHTML = `
-                        <p style="font-size:11.5px; color: #cbd5e1; margin-bottom:8px;">Contacta al dueño (${item.claimContact}) y dale su PIN: <b>${item.pin}</b></p>
-                        <button onclick="confirmarEntregaPin(${item.id})" class="popup-btn warning">Finalizar (Ingresar PIN)</button>
-                    `;
-                } else if (isClaimer) {
-                    actionButtonHTML = `<p style="font-size:11.5px; color: #34d399; font-weight:600; text-align:center;">¡Reclamo Aprobado! El publicador te contactará pronto.</p>`;
-                } else {
-                    actionButtonHTML = `<p style="font-size:11.5px; color: #94a3b8; font-weight:500; text-align:center;">Este objeto ya tiene un reclamo aprobado.</p>`;
-                }
+                actionButtonHTML = `<p style="font-size:11.5px; color: #94a3b8; font-weight:500; text-align:center;">Este objeto ya está en proceso de entrega.</p>`;
             }
         } else {
             if (!isOwner) {
@@ -339,7 +329,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         <button onclick="solicitarReclamo(${item.id})" class="popup-btn primary">Solicitar Reclamo</button>`;
                 }
             } else {
-                actionButtonHTML = `<p style="font-size:11px; color: #94a3b8; text-align:center; font-style:italic;">Tú publicaste este reporte.</p>`;
+                actionButtonHTML = `
+                    <p style="font-size:11px; color: #94a3b8; text-align:center; font-style:italic; margin-bottom:8px;">Tú publicaste este reporte.</p>
+                    <button onclick="eliminarReporte(${item.id})" class="popup-btn danger">Eliminar Reporte</button>
+                `;
             }
         }
 
@@ -424,6 +417,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const answerVal = inputClaimAnswer.value.trim();
             const contactVal = inputClaimContact.value.trim();
 
+            if (!answerVal || !contactVal) {
+                alert("Por favor, completa los campos obligatorios sin dejarlos en blanco.");
+                return;
+            }
+
             if (mode === 'finder-report') {
                 reportsRef.child(reportId).update({
                     status: 'verifying',
@@ -464,9 +462,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         if (item && item.type === 'lost') {
-            alert(`¡Dueño Confirmado!\n\nContacta al WhatsApp ${item.claimContact || item.ownerContact || ''} para devolver el objeto.\n\nEl dueño ya recibió su PIN de seguridad en la app; pídeselo al momento de la entrega para finalizar el reporte.`);
+            alert(`¡Dueño Confirmado!\n\nTu PIN de entrega es: [ ${pinGenerado} ]\n\nContacta al dueño al WhatsApp ${item.ownerContact || ''} para devolver el objeto y entrégale este PIN para que pueda finalizar su reporte.`);
         } else {
-            alert(`Reclamo Aprobado.\n\nEl sistema ha generado el PIN: [ ${pinGenerado} ]\n\nContacta al número ${item?.claimContact || ''} indicándole que aprobaste su respuesta y entrégale este PIN para solicitarlo al momento del encuentro físico.`);
+            alert(`Reclamo Aprobado.\n\nEl sistema ha generado el PIN: [ ${pinGenerado} ]\n\nContacta al dueño al WhatsApp ${item?.claimContact || ''} para coordinar la entrega. Él ya tiene este PIN en su mapa; pídeselo al entregarle el objeto para finalizar el reporte.`);
         }
     };
 
@@ -490,7 +488,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const item = reports.find(r => r.id === id);
         if (!item) return;
 
-        const pinIngresado = prompt(`Ingresa el PIN de 4 dígitos proporcionado por el dueño al momento de la entrega:`);
+        if (!currentUser || currentUser.codigo !== item.userCode) {
+            alert("Solo el estudiante que creó el reporte puede finalizarlo.");
+            return;
+        }
+
+        const msgPrompt = item.type === 'lost'
+            ? `Ingresa el PIN de 4 dígitos proporcionado por quien encontró tu objeto:`
+            : `Ingresa el PIN de 4 dígitos proporcionado por el dueño al momento de la entrega:`;
+
+        const pinIngresado = prompt(msgPrompt);
         if (pinIngresado === null) return;
 
         if (pinIngresado.trim() === item.pin) {
@@ -500,6 +507,21 @@ document.addEventListener('DOMContentLoaded', () => {
             alert("¡ENTREGA CONFIRMADA EXITOSAMENTE!\nEl reporte ha sido retirado.");
         } else {
             alert("PIN incorrecto.");
+        }
+    };
+
+    window.eliminarReporte = function(id) {
+        const item = reports.find(r => r.id === id);
+        if (!item) return;
+
+        if (!currentUser || currentUser.codigo !== item.userCode) {
+            alert("Solo el estudiante que creó este reporte puede eliminarlo.");
+            return;
+        }
+
+        if (confirm(`¿Seguro que deseas eliminar el reporte "${item.title}"?`)) {
+            reportsRef.child(id).remove();
+            alert("Reporte eliminado correctamente.");
         }
     };
 
@@ -539,12 +561,19 @@ document.addEventListener('DOMContentLoaded', () => {
         formReportItem.addEventListener('submit', (e) => {
             e.preventDefault();
             const tipo = itemTypeVal.value;
+            const titleVal = document.getElementById('item-title').value.trim();
+            const locationVal = inputItemLocation.value.trim();
             const securityVal = inputItemSecurity.value.trim();
 
+            if (!titleVal || !locationVal || !securityVal) {
+                alert("Por favor, completa los campos obligatorios sin dejarlos en blanco.");
+                return;
+            }
+
             pendingReportData = {
-                title: document.getElementById('item-title').value.trim(),
+                title: titleVal,
                 category: document.getElementById('item-category').value,
-                location: inputItemLocation.value.trim(),
+                location: locationVal,
                 desc: inputItemDesc.value.trim(),
                 question: tipo === 'found' ? securityVal : null,
                 ownerContact: tipo === 'lost' ? securityVal : null,
