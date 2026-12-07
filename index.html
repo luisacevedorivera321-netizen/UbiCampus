@@ -186,7 +186,7 @@
         </div>
     </div>
 
-    <!-- MODAL DE REGISTRO DE OBJETO (SIMÉTRICO PARA ENCONTRADO Y PERDIDO) -->
+    <!-- MODAL DE REGISTRO DE OBJETO -->
     <div id="modal-report" class="modal-overlay hidden">
         <div class="modal-card">
             <div class="modal-header">
@@ -242,7 +242,7 @@
         </div>
     </div>
 
-    <!-- MODAL DE RECLAMO / AVISO DE HALLAZGO -->
+    <!-- MODAL DE VERIFICACIÓN / AVISO DE HALLAZGO -->
     <div id="modal-claim" class="modal-overlay hidden">
         <div class="modal-card">
             <div class="modal-header">
@@ -251,6 +251,7 @@
             </div>
             <form id="form-claim-item">
                 <input type="hidden" id="claim-report-id">
+                <input type="hidden" id="claim-action-mode" value="claim">
                 <p id="claim-item-name" class="claim-target-name"></p>
                 
                 <div class="security-prompt-card">
