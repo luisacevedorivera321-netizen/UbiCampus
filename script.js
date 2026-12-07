@@ -35,9 +35,9 @@ function contieneLenguajeInapropiado(texto) {
 
     const palabrasProhibidas = [
         // Anatomía sexual y nombres vulgares
-        "pene", "penes", "vagina", "vaginas", "vulva", "clitoris",
-        "verga", "vergas", "vergazo", "pinga", "pingas", "pingon",
-        "pija", "pijas", "poronga", "polla", "pollas", "falo",
+        "pene", "penes", "vagina", "vaginas", "vulva", "mrd", "mrd4", "mr", "mda", "mamon", 
+        "verga", "vergas", "vergazo", "pinga", "pingas", "pingon", "p1ng0n", "ping0n",
+        "pija", "pijas", "poronga", "polla", "pollas", "falo", "tucachero", "tu kchero", "tu cachero",
         "testiculo", "testiculos", "escroto", "huevos", "guevos",
         "panocha", "chocho", "chocha", "cuca", "papaya", "chucha",
         "culo", "culos", "culon", "culona", "ano", "ojete", "orto",
